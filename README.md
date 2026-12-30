@@ -1,184 +1,81 @@
-# Sprite Turntable · 角色转台
+# Sprite Turntable · 角色转台（Muse 视频版）
 
-![兔女郎斜倚沙发的横幅封面](docs/github-social-preview.png)
+从一张四视图定妆图，生成可拖动旋转的 360° 角色转台：72 帧透明素材 + 单文件离线展示页，浏览器打开即可左右拖动旋转、上下拖动看头脚、滚轮缩放。
 
-从一张正面定妆图，生成 360° 全身透明序列，再打包成可在浏览器里拖动旋转、滚轮缩放的离线交互展示页。
+本版与原版（本地 ComfyUI + MiniMax H3 + SAM 2.1）的区别：**环绕视频改由 Muse 视频生成**，不需要本地显卡、不需要装 ComfyUI 和模型权重；抽帧、抠图、打包全部是本地小脚本。两条路线的对比见 [docs/muse-vs-minimax.md](docs/muse-vs-minimax.md)。
 
-[![角色转身视频预览，点击播放完整版](docs/turntable-preview.webp)](https://cdn.jsdelivr.net/gh/Arekejoker/sprite-turntable@v1.0.0/release/%E5%85%94%E5%A5%B3%E9%83%8E%E5%B1%95%E7%A4%BA.mp4)
+![薇思八视角预览](examples/vise/preview-8views.webp)
 
-[播放完整视频 · 7 秒 · 60 fps](https://cdn.jsdelivr.net/gh/Arekejoker/sprite-turntable@v1.0.0/release/%E5%85%94%E5%A5%B3%E9%83%8E%E5%B1%95%E7%A4%BA.mp4)
+示例成品（薇思，2026-12-30 实测一次生成成功）：
 
-- **离线交互页（42.5 MiB）**：从本仓库 **Releases (`v1.0.0`)** 下载 [bunny-showcase.html](https://github.com/Arekejoker/sprite-turntable/releases/download/v1.0.0/bunny-showcase.html)，用桌面浏览器直接打开即可离线拖动旋转、滚轮缩放
-- **最终透明素材包（31.9 MiB）**：从 **Releases (`v1.0.0`)** 下载 [bunny-orbit-72-frames.zip](https://github.com/Arekejoker/sprite-turntable/releases/download/v1.0.0/bunny-orbit-72-frames.zip)（72 张 `640 × 1920` 8 位直通透明度 RGBA PNG）
+- 环绕视频：[examples/vise/vise-orbit-360.mp4](examples/vise/vise-orbit-360.mp4)（720×1280、7.0 秒、24fps、168 帧）
+- 参考图：[examples/vise/refs/](examples/vise/refs/)（由四视图定妆图切出的脸部特写 / 正面 / 左侧面 / 背面）
+- 72 帧透明包与离线 HTML 因体积较大（约 14.7MB / 19.8MB）不进仓库，按下面步骤可完整复现
 
-用 AI 助手阅读或修改工程时，可以从 [AGENTS.md](AGENTS.md) 开始。里面列出了每个制作环节的输入、源码和产物，也说明了助手怎样邀请你在自己的浏览器里体验转台。
+## 技术路线（4 步）
 
----
+1. **准备参考图**：一张四视图定妆图（脸部特写 / 正面 / 侧面 / 背面），切成单张。没有四视图时至少要有正面全身图，但背面服装只能靠模型猜，效果打折。
+2. **Muse 生成环绕视频**：把正面、侧面、背面三张作为参考图，人物站姿静止，镜头匀速水平环绕一整圈，纯中性灰背景，竖版全身，首尾同为正面。提示词模板见 [prompts/muse-orbit-video.md](prompts/muse-orbit-video.md)。
+3. **抽帧抠图**：从视频均匀抽 72 帧，按灰底色差抠成透明 PNG（背景与边框连通判定，缎面高光不误抠，地面阴影自动清除）。
+4. **打包展示页**：72 帧 Base64 内嵌成单文件离线 HTML，Canvas 按角度查表绘制，左右拖动旋转、上下拖动（或「上下移动」滑杆、方向键）平移看放大后的头脚、滚轮/双指缩放、浅深舞台切换、「回到全身」一键复位。
 
-## 直接使用
+## 环境
 
-1. **浏览器离线体验**：在 **Releases** 下载 [bunny-showcase.html](https://github.com/Arekejoker/sprite-turntable/releases/download/v1.0.0/bunny-showcase.html) 并用桌面浏览器打开。单文件已内嵌全部 72 张原分辨率透明 PNG、样式与交互逻辑，完全离线运行。
-   - **左右拖动画面**或拖动底部「水平视角」滑杆：以正面（`0°`）为中心左右旋转一整圈（左滑左转、右滑右转）。
-   - **鼠标滚轮**或拖动底部「缩放」滑杆：在 `1.00×`～`2.00×` 之间平滑缩放。
-2. **二次开发与合成**：在 **Releases** 下载 [bunny-orbit-72-frames.zip](https://github.com/Arekejoker/sprite-turntable/releases/download/v1.0.0/bunny-orbit-72-frames.zip)，可直接导入自己的网页、游戏引擎或后期合成工程。
-
----
-
-## 技术路线总览
-
-整套方案的**通用主干只需 4 步**，任何角色都可沿用相同思路：
-
-1. **正面定妆与灰底构图**：用文生图 / 图生图模型制作正视站姿定妆图，抠出主体并合成到纯中性灰（`#808080`）画布，确保头顶与脚底留白充足。
-2. **首尾同图 360° 环绕**：将同一张灰底正面图同时作为视频模型的首帧与尾帧条件，配合环绕 LoRA 生成 73 帧固定姿态的水平环绕视频（取前 72 帧循环）。
-3. **双向分割与透明通道提取**：用 SAM 2.1 从首尾共同的正面遮罩双向传播轮廓，再根据中性灰底色差解出半透明边缘，导出 72 张透明 PNG。
-4. **浏览器展示与打包**：通过纯 HTML5 Canvas 根据水平角度查表绘制最接近的原生 PNG，支持外置图片部署或 Base64 打包成单文件离线 HTML。
-
-> **说明**：下文中第 1 步的「袖口修缝」以及第 4 步的「鞋口纹理补全、轮廓抗锯齿、正面手臂精修」是针对本例兔女郎素材特定瑕疵做的**特化修补**，脚本中包含对应像素坐标与 SHA-256 校验。如果你换用自己的角色素材，只需走通上面的通用主干并产出 72 张干净的透明 PNG，即可跳过这些特化补丁，直接用 [tools/export_html.py](tools/export_html.py) 生成交互网页。
-
----
-
-## 环境与模型清单
-
-| 使用场景 | 所需环境与依赖 |
-| --- | --- |
-| **仅从 PNG 生成单文件 HTML** | Python 3（仅用标准库，无需安装任何第三方包） |
-| **重跑抠图与轮廓后处理（CPU）** | Python 3.12、[requirements.txt](requirements.txt)（NumPy、SciPy、OpenCV、Pillow）、FFmpeg |
-| **从零重跑 AI 生成与追踪（GPU）** | 本地 ComfyUI（含 MiniMax H3 节点）、CUDA PyTorch、SAM 2.1，以及下表模型权重 |
-
-本例完整生成链路使用的模型权重（精确文件名、目录与 SHA-256 见 [provenance/half/records/models.json](provenance/half/records/models.json)）：
-
-| 环节 | 模型文件 | 放置位置 |
-| --- | --- | --- |
-| 正面定妆（Qwen-Image 2.1） | `qwen_image_2.1_int8_convrot.safetensors`<br>`qwen3vl_8b_int8_convrot.safetensors`<br>`qwen_image_2.1_vae_bf16.safetensors` | `ComfyUI/models/diffusion_models/`<br>`ComfyUI/models/text_encoders/`<br>`ComfyUI/models/vae/` |
-| 360° 环绕（MiniMax H3） | `minimax_h3_fl2va_pruned_fp8_scaled.safetensors`<br>`qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`<br>`minimax_h3_video_vae_fp16.safetensors`<br>`minimax_h3_flf2v_orbit_lora_v1.safetensors` | `ComfyUI/models/diffusion_models/`<br>`ComfyUI/models/text_encoders/`<br>`ComfyUI/models/vae/`<br>`ComfyUI/models/loras/` |
-| 视频分割（SAM 2.1） | `sam2.1_hiera_tiny.pt` | 本地路径，直接传给 `edge-matte/track.py` |
-
----
-
-## 从零制作素材的步骤
-
-以下命令均在仓库根目录执行。
-
-### 1. 准备正面定妆图与中性灰底条件图
-
-- 在 ComfyUI 中运行 [01-qwen-front.api.json](provenance/half/workflows/01-qwen-front.api.json)，得到未抠像的正面全身定妆原图 [01_front.png](provenance/half/inputs/01_front.png)（`960 × 1696`）。保留原始 RGB 图像供后续修边使用。
-- 运行 [make_front_matte.py](provenance/half/pipeline/make_front_matte.py)（调用 SAM 2.1 单图分割）得到初版透明遮罩 [01_front_rgba.png](provenance/half/inputs/01_front_rgba.png)。
-- 运行 [cuff_input.py](audits/hand-source/cuff_input.py)，修补袖口与大腿间的背景细缝，并按固定缩放和平移合成到 `640 × 1920` 纯中性灰（`#808080`）画布，生成条件图 [fullbody-cuffs-grey.png](audits/hand-source/inputs/fullbody-cuffs-grey.png)：
+| 环节 | 需要 |
+|---|---|
+| 生成环绕视频 | Muse（视频生成，传入三张参考图） |
+| 切分四视图 / 预览拼图 | Python 3 + Pillow |
+| 抽帧抠图 | Python 3 + Pillow / NumPy / SciPy + ffmpeg |
+| 打包单文件 HTML | Python 3 标准库即可 |
 
 ```bash
-python3 audits/hand-source/cuff_input.py
+pip install -r requirements.txt   # Pillow / NumPy / SciPy
 ```
 
-> 换用自己的角色时，只需保证人物居中正视、双臂与躯干留有清晰空隙、头顶和鞋底有足够留白，并干净合成到 `#808080` 纯灰底即可。
-
-### 2. 用 MiniMax H3 生成 360° 环绕并无损归档
-
-- 实际产出最终成片的工作流为 [cuff-orbit.api.json](audits/hand-source/cuff-orbit.api.json)：将同一张灰底正面图同时接到 `MiniMaxH3ImageToVideo` 的 `first_frame` 和 `last_frame`，加载 `minimax_h3_flf2v_orbit_lora_v1.safetensors`（强度 `1.0`），以 `res_multistep` 28 步生成 `73` 张 `640 × 1920` 帧。
-- 启动本地 ComfyUI（默认 `http://127.0.0.1:8188`，可用 `COMFY_URL` 覆盖）后，用 [generate.py](audits/hand-source/generate.py) 提交任务并回收 73 帧，再用 [native.py](audits/hand-source/native.py) 封装为无损 RGB 视频与逐帧校验指纹（如想跳过生成直接复现后续步骤，可从 **Releases** 下载 `cuff-take.mkv` 放入 `audits/hand-source/inputs/`）：
+## 从零制作
 
 ```bash
-python3 audits/hand-source/generate.py --cuff-matte
-python3 audits/hand-source/native.py archive \
-  work/hand-source/cuff-generation \
-  audits/hand-source/inputs/cuff-take.mkv
+# 1) 切分四视图（等宽四格：脸部特写/正面/侧面/背面）
+python3 tools/split_four_view.py --input four-view.webp --output refs/ --name 薇思
+
+# 2) 在 Muse 里用 refs/ 的正面、左侧面、背面三张参考图生成环绕视频
+#    提示词见 prompts/muse-orbit-video.md，成片存为 orbit.mp4
+
+# 3) 抽 72 帧并抠成透明 PNG
+python3 tools/extract_and_matte.py --video orbit.mp4 --output frames/
+
+# 4) 打包单文件离线 HTML
+python3 tools/pack_turntable.py --frames frames/ --output turntable.html --title "薇思 · 360° 转台"
+
+# 可选：生成八视角预览拼图（入库图库 / README 展示）
+python3 tools/make_preview.py --frames frames/ --output preview.webp
 ```
 
-> 之所以生成 **73 帧**却在展示时取 **前 72 帧**（`000`～`071`），是因为第 73 帧（索引 `072`）是强约束回到正面的尾帧；循环展示保留前 72 帧即可无缝闭环，第 73 帧留给双向分割追踪当作反向起点。
+## 素材约定
 
-### 3. SAM 2.1 双向追踪与分材质抠图
+- 帧命名 `orbit_000.png` … `orbit_071.png`，同尺寸、8 位直通透明度 RGBA PNG。
+- 第 0 帧为正面；帧号增大时人物朝画面左侧转，约第 18 帧左侧面、第 36 帧背面、第 54 帧右侧面，72 帧无缝闭环。
+- 帧数可调：打包器支持任意 ≥4 帧（4 帧即四视图试玩版，拖动在四个角度间切换）。
+- 默认输出帧 540×960（由 720×1280 视频抽帧缩放）；想要更高清可在抽帧时改 `--width/--height`，代价是 HTML 体积变大。
 
-- [edge-matte/track.py](edge-matte/track.py)：将正面遮罩同时放在第 `0` 帧（正向传播）与第 `72` 帧（反向传播），按距离加权融合出 72 帧稳定轮廓 [edge-matte/support.npz](edge-matte/support.npz)（仓库已随附计算好的轮廓，仅需重跑分割时才需要 GPU 与 SAM 2.1）。
-- [edge-matte/build.py](edge-matte/build.py)：内部依次调用 [edge-matte/matte.py](edge-matte/matte.py)（基于每行灰底色差与邻近前景颜色估计半透明覆盖率，单独保护反光兔耳、发梢、指缝与细高跟）和 [edge-matte/instep.py](edge-matte/instep.py)（用定妆原图袜面纹理补回正面右侧鞋口漏掉的遮罩），输出 `release/全身环绕_透明PNG_72帧.zip` 与换底检查页 `release/人物边缘_逐帧换底对照.html`。
+## 已知出入（示例实测）
 
-```bash
-# 1) 可选：GPU 重新运行 SAM 2.1 双向追踪（仓库已随附 edge-matte/support.npz）
-python3 edge-matte/track.py /path/to/sam2.1_hiera_tiny.pt
+- 视频模型会按角色锁定口径微调细节：示例中发色比四视图原图更偏酒红，脸与服装结构未漂移。定妆口径仍以原四视图为准。
+- 长裙高开叉、喇叭袖口、耳环等细小/遮挡复杂结构是生成环节最容易翻车的地方，生成后逐角度检查再抽帧。
 
-# 2) CPU 抠图与鞋口补全（需先将 Releases 中的 cuff-take.mkv 放入 audits/hand-source/inputs/）
-python3 edge-matte/build.py
-```
+## 目录结构
 
-> 抠图算法细节、鞋沿测量（[measure_instep.py](edge-matte/measure_instep.py)）与逐帧质检逻辑详见 [edge-matte/README.md](edge-matte/README.md)。
+| 路径 | 说明 |
+|---|---|
+| `tools/split_four_view.py` | 四视图切分 |
+| `tools/extract_and_matte.py` | 环绕视频抽帧 + 灰底抠图 |
+| `tools/pack_turntable.py` | 透明帧序列 → 单文件离线 HTML（纯标准库） |
+| `tools/make_preview.py` | 八视角预览拼图 |
+| `prompts/muse-orbit-video.md` | Muse 环绕视频提示词模板（含薇思实填版） |
+| `docs/muse-vs-minimax.md` | Muse 版与 MiniMax 版路线对比 |
+| `examples/vise/` | 薇思示例：参考图、环绕视频、八视角预览 |
+| `AGENTS.md` | 给 AI 助手的工程指南 |
 
-### 4. 本例局部精修（按顺序串行接力）
+## 许可
 
-为消除浅色背景下的肩臂轮廓台阶与首帧手臂边缘偏差，本例在 `build.py` 之后串联了两步后处理（每步都会核对上一步 ZIP 的 SHA-256）：
-
-```text
-edge-matte/build.py            → release/全身环绕_透明PNG_72帧.zip
-  ↓
-edge-matte/refine_contours.py  → release/全身环绕_抗锯齿透明PNG_72帧.zip
-  ↓
-edge-matte/front_arm.py        → release/全身环绕_正面手臂精修_72帧.zip
-```
-
-```bash
-# 沿轮廓切向在预乘透明度空间做抗锯齿平滑
-python3 edge-matte/refine_contours.py
-
-# 从未抠像定妆原图重测正面双臂外缘并渐变衔接邻近角度
-python3 edge-matte/front_arm.py
-```
-
----
-
-## 生成单文件离线 HTML
-
-从 **Releases** 下载 [bunny-orbit-72-frames.zip](https://github.com/Arekejoker/sprite-turntable/releases/download/v1.0.0/bunny-orbit-72-frames.zip) 并保存为 `release/全身环绕_正面手臂精修_72帧.zip`（或完成上面的第 4 步）后，在仓库根目录执行（仅需 Python 3 标准库）：
-
-```bash
-python3 tools/export_html.py
-```
-
-输出为 `release/兔女郎展示.html`（约 42.5 MiB）。导出器会校验 ZIP 内的 72 个文件名、8 位 RGBA PNG 头信息与统一分辨率，再按帧号编码为 Base64 嵌入查看器模板 [edge-matte/showcase.html](edge-matte/showcase.html)。
-
-也可以指定自定义输入、输出或模板路径：
-
-```bash
-python3 tools/export_html.py \
-  --frames ./素材/全身环绕_正面手臂精修_72帧.zip \
-  --output ./展示/兔女郎展示.html
-```
-
-完整源码见 [tools/export_html.py](tools/export_html.py)。
-
----
-
-## 部署外置 PNG 版 / 换用自己的素材
-
-如果希望部署到静态站点（按需加载图片，避免单文件 HTML 过大）：
-
-1. 解压 72 帧透明 PNG 压缩包到一个目录，确保根目录包含 `orbit_000.png` 至 `orbit_071.png`。
-2. 将查看器模板 [edge-matte/showcase.html](edge-matte/showcase.html) 复制到同一目录并重命名为 `index.html`。
-3. 部署到静态服务器，或在该目录运行本地服务预览：
-
-```bash
-python3 -m http.server 8000
-```
-
-- **背景切换**：单文件离线版默认采用暖浅灰舞台；外置 PNG 版默认深色舞台，访问 `index.html?background=light` 可切换为浅色舞台。
-- **渲染原理与范围**：页面根据当前水平视角直接选出最接近的一张原生 PNG 绘到 Canvas，不做跨帧插值混合，因此拖动和放大时能保持发丝与边缘锐度；素材覆盖固定高度的 360° 水平环绕，不包含俯视或仰视视角。
-
-### 换用自己角色时的 4 条素材约定
-
-![朝向顺序与 angleMap 对应示例](docs/兔女郎展示_六视角预览.jpg)
-
-1. **文件命名**：共 `72` 张，命名为 `orbit_000.png` 至 `orbit_071.png`。
-2. **图像格式**：8 位直通透明度（straight alpha）RGBA PNG，72 张分辨率保持一致（本例为 `640 × 1920`，模板按 `naturalWidth` / `naturalHeight` 自动适配，[tools/export_html.py](tools/export_html.py) 也兼容任意统一的 RGBA 尺寸）。
-3. **朝向顺序**：`orbit_000.png` 为正面对镜；**帧号增大时人物朝画面左侧旋转**（即相机相对人物向右绕行），约第 19 帧为正左侧、第 36 帧为正背面、第 48 帧为正右侧，经第 71 帧无缝接回第 0 帧。
-4. **角度映射 `angleMap`**：模板 [edge-matte/showcase.html](edge-matte/showcase.html) 中的 `angleMap` 按 `[显示角度, 对应帧号]` 补偿视频生成中的非匀速转动（本例为 `[[0,0],[65,16],[90,19],[180,36],[270,48],[290,51],[360,72]]`）。如果你的素材本身匀速转满一周，改为 `[[0,0],[360,72]]` 即可。
-
----
-
-## 仓库目录结构
-
-| 目录 / 文件 | 说明 |
-| --- | --- |
-| `release/兔女郎展示.mp4` | 7 秒浅色背景展示视频（大体积离线 HTML、PNG 包与无损母片在 Releases 下载） |
-| `tools/export_html.py` | 72 帧透明 PNG 压缩包 → 单文件离线 HTML 导出器（纯 Python 3 标准库） |
-| `edge-matte/` | 交互查看器模板 [showcase.html](edge-matte/showcase.html)、SAM 2.1 双向追踪、抠图与精修脚本（详述见 [edge-matte/README.md](edge-matte/README.md)） |
-| `audits/hand-source/` | 灰底参考处理、MiniMax H3 工作流 [cuff-orbit.api.json](audits/hand-source/cuff-orbit.api.json) 与生成/封装脚本 |
-| `provenance/half/` | 上游 Qwen 定妆工作流 [01-qwen-front.api.json](provenance/half/workflows/01-qwen-front.api.json)、初版分割脚本、原始正面参考与 [模型权重清单](provenance/half/records/models.json) |
-| `assets/` | 补全鞋口遮罩的正面定妆图 [正面定妆_鞋口补全.png](assets/正面定妆_鞋口补全.png) |
-| `docs/` | [Git 分享封面图](docs/github-social-preview.png)（`1280 × 640`）与 [六视角朝向示例图](docs/兔女郎展示_六视角预览.jpg) |
-| `LICENSE` | MIT 开源许可 |
+MIT。示例角色图为项目自有素材，复用代码时请换用自己的角色素材。
