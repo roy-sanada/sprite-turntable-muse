@@ -6,7 +6,7 @@
 
 | 用户想做什么 | 从哪里开始 | 产物或检查方式 |
 |---|---|---|
-| 了解效果 / 原理 | README.md 与 examples/vise/preview-8views.webp、vise-orbit-360.mp4 | 说明四步路线；成品 HTML 需本地打包生成 |
+| 了解效果 / 原理 | README.md 与 docs/muse-vs-minimax.md | 说明四步路线；成品 HTML 需本地打包生成 |
 | 用自己的角色做转台 | 四视图定妆图 → tools/split_four_view.py 切分 | 正/侧/背三张参考图 |
 | 生成环绕视频 | prompts/muse-orbit-video.md 模板，传正/侧/背参考图 | 约 7 秒竖版纯灰底环绕 mp4，按提示词文件里的检查清单逐项核 |
 | 抽帧抠图 | tools/extract_and_matte.py --video orbit.mp4 --output frames/ | 72 张 orbit_000..071.png 透明帧 |
@@ -21,5 +21,5 @@
 ## 注意
 
 - 生成环节不可复现：发色等细节可能被模型按角色口径微调，定妆口径以原四视图为准，生成后先检查再抽帧。
-- 大文件（72 帧包、成品 HTML）不进仓库；仓库只存代码、提示词、文档与示例参考图/视频/预览。
+- 角色素材不进仓库：参考图、环绕视频、72 帧包、成品 HTML 都不提交；仓库只存代码、提示词与文档。
 - 本版代码为自写实现，不依赖原版仓库的脚本；素材约定与原版互通。

@@ -4,13 +4,7 @@
 
 本版与原版（本地 ComfyUI + MiniMax H3 + SAM 2.1）的区别：**环绕视频改由 Muse 视频生成**，不需要本地显卡、不需要装 ComfyUI 和模型权重；抽帧、抠图、打包全部是本地小脚本。两条路线的对比见 [docs/muse-vs-minimax.md](docs/muse-vs-minimax.md)。
 
-![薇思八视角预览](examples/vise/preview-8views.webp)
-
-示例成品（薇思，2026-12-30 实测一次生成成功）：
-
-- 环绕视频：[examples/vise/vise-orbit-360.mp4](examples/vise/vise-orbit-360.mp4)（720×1280、7.0 秒、24fps、168 帧）
-- 参考图：[examples/vise/refs/](examples/vise/refs/)（由四视图定妆图切出的脸部特写 / 正面 / 左侧面 / 背面）
-- 72 帧透明包与离线 HTML 因体积较大（约 14.7MB / 19.8MB）不进仓库，按下面步骤可完整复现
+实测记录（2026-12-30）：以一位角色的四视图定妆图切正/侧/背参考图，一次生成环绕视频成功（720×1280、7.0 秒、24fps、168 帧），抽 72 帧打包成转台。角色素材、环绕视频与成品 HTML 不进本仓库，按下面步骤用自己的角色即可完整复现。
 
 ## 技术路线（4 步）
 
@@ -36,7 +30,7 @@ pip install -r requirements.txt   # Pillow / NumPy / SciPy
 
 ```bash
 # 1) 切分四视图（等宽四格：脸部特写/正面/侧面/背面）
-python3 tools/split_four_view.py --input four-view.webp --output refs/ --name 薇思
+python3 tools/split_four_view.py --input four-view.webp --output refs/ --name 角色名
 
 # 2) 在 Muse 里用 refs/ 的正面、左侧面、背面三张参考图生成环绕视频
 #    提示词见 prompts/muse-orbit-video.md，成片存为 orbit.mp4
@@ -45,7 +39,7 @@ python3 tools/split_four_view.py --input four-view.webp --output refs/ --name �
 python3 tools/extract_and_matte.py --video orbit.mp4 --output frames/
 
 # 4) 打包单文件离线 HTML
-python3 tools/pack_turntable.py --frames frames/ --output turntable.html --title "薇思 · 360° 转台"
+python3 tools/pack_turntable.py --frames frames/ --output turntable.html --title "角色名 · 360° 转台"
 
 # 可选：生成八视角预览拼图（入库图库 / README 展示）
 python3 tools/make_preview.py --frames frames/ --output preview.webp
@@ -73,9 +67,8 @@ python3 tools/make_preview.py --frames frames/ --output preview.webp
 | `tools/make_preview.py` | 八视角预览拼图 |
 | `prompts/muse-orbit-video.md` | Muse 环绕视频提示词模板（含薇思实填版） |
 | `docs/muse-vs-minimax.md` | Muse 版与 MiniMax 版路线对比 |
-| `examples/vise/` | 薇思示例：参考图、环绕视频、八视角预览 |
 | `AGENTS.md` | 给 AI 助手的工程指南 |
 
 ## 许可
 
-MIT。示例角色图为项目自有素材，复用代码时请换用自己的角色素材。
+MIT。本仓库不含任何角色素材，请使用自己的角色图。
