@@ -48,6 +48,7 @@ python3 tools/make_preview.py --frames frames/ --output preview.webp
 ## 素材约定
 
 - 帧命名 `orbit_000.png` … `orbit_071.png`，同尺寸、8 位直通透明度 RGBA PNG。
+- 打包器也接受 WebP 帧（`orbit_000.webp` …）：质量 90 时成品约为 PNG 版的五分之一，适合 GitHub Pages 等网页展示；本地离线收藏可用 PNG 原帧。
 - 第 0 帧为正面；帧号增大时人物朝画面左侧转，约第 18 帧左侧面、第 36 帧背面、第 54 帧右侧面，72 帧无缝闭环。
 - 帧数可调：打包器支持任意 ≥4 帧（4 帧即四视图试玩版，拖动在四个角度间切换）。
 - 默认输出帧 540×960（由 720×1280 视频抽帧缩放）；想要更高清可在抽帧时改 `--width/--height`，代价是 HTML 体积变大。

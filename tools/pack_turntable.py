@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Pack a folder of transparent PNG frames into one offline turntable HTML.
+"""Pack a folder of transparent frames into one offline turntable HTML.
 
 Usage:
   python3 pack_turntable.py --frames frames/ --output turntable.html --title 角色转台
 
-Frames: PNG files in the folder, sorted by name (orbit_000.png ... orbit_071.png).
+Frames: PNG or WebP files in the folder, sorted by name
+(orbit_000.png ... orbit_071.png). WebP frames make a much smaller page
+(roughly a fifth of the PNG size at quality 90) and are recommended for
+web display such as GitHub Pages.
 Frame 0 is the front view; increasing frame number rotates the character
 toward the viewer's left. Any frame count >= 4 works (72 recommended).
 Only the Python standard library is used.
@@ -261,26 +264,54 @@ def png_size(path: Path):
     return width, height, bit_depth, color_type
 
 
+def webp_size(path: Path):
+    data = path.read_bytes()[:64]
+    if len(data) < 21 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        raise ValueError(f"{path.name} 不是有效的 WebP")
+    chunk = data[12:16]
+    if chunk == b"VP8X":  # extended: 24-bit little-endian canvas size minus 1
+        width = int.from_bytes(data[24:27], "little") + 1
+        height = int.from_bytes(data[27:30], "little") + 1
+    elif chunk == b"VP8L":  # lossless: 14-bit width/height minus 1 after signature
+        bits = int.from_bytes(data[21:25], "little")
+        width = (bits & 0x3FFF) + 1
+        height = ((bits >> 14) & 0x3FFF) + 1
+    elif chunk == b"VP8 ":  # lossy: 14-bit dimensions after frame tag and magic
+        width = struct.unpack("<H", data[26:28])[0] & 0x3FFF
+        height = struct.unpack("<H", data[28:30])[0] & 0x3FFF
+    else:
+        raise ValueError(f"{path.name} 不是有效的 WebP（未知块 {chunk!r}）")
+    return width, height
+
+
+MIME = {".png": "image/png", ".webp": "image/webp"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--frames", required=True, help="透明 PNG 帧所在目录")
+    ap.add_argument("--frames", required=True, help="透明帧所在目录（PNG 或 WebP；WebP 体积小得多，适合网页展示）")
     ap.add_argument("--output", required=True, help="输出的单文件 HTML 路径")
     ap.add_argument("--title", default="角色转台")
     args = ap.parse_args()
 
     frames_dir = Path(args.frames)
-    files = sorted(p for p in frames_dir.glob("*.png") if p.is_file())
+    files = sorted(p for p in frames_dir.iterdir()
+                   if p.is_file() and p.suffix.lower() in MIME)
     if len(files) < 4:
-        sys.exit(f"帧数太少：{frames_dir} 里只有 {len(files)} 张 PNG，至少需要 4 张（推荐 72 张）")
+        sys.exit(f"帧数太少：{frames_dir} 里只有 {len(files)} 张 PNG/WebP 帧，至少需要 4 张（推荐 72 张）")
 
     sizes = set()
     encoded = []
     for p in files:
-        w, h, bit_depth, color_type = png_size(p)
+        if p.suffix.lower() == ".png":
+            w, h, bit_depth, color_type = png_size(p)
+            if color_type not in (6, 4):  # RGBA or LA
+                print(f"警告：{p.name} 没有透明通道（color type {color_type}），背景会挡住舞台", file=sys.stderr)
+        else:
+            w, h = webp_size(p)
         sizes.add((w, h))
-        if color_type not in (6, 4):  # RGBA or LA
-            print(f"警告：{p.name} 没有透明通道（color type {color_type}），背景会挡住舞台", file=sys.stderr)
-        encoded.append("data:image/png;base64," + base64.b64encode(p.read_bytes()).decode())
+        mime = MIME[p.suffix.lower()]
+        encoded.append(f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode())
     if len(sizes) != 1:
         sys.exit(f"所有帧尺寸必须一致，实际有：{sorted(sizes)}")
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## WebP 帧支持（2026-12-30）
+
+- pack_turntable.py 新增 WebP 帧输入（纯标准库解析尺寸）：72 帧质量 90 时成品 HTML 约 3–4MB，约为 PNG 版五分之一，适合 GitHub Pages 展示；PNG 帧照常支持。
+
 ## 移除示例素材（2026-12-30）
 
 - 删除 examples/：角色参考图、环绕视频与八视角预览不再随源代码分发，仓库只保留代码、提示词与文档；README/AGENTS/提示词中的素材路径引用同步清理。
