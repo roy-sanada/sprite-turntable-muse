@@ -111,6 +111,12 @@ python3 tools/make_preview.py --frames frames/ --output preview.webp
 | `AGENTS.md` | 给 AI 助手的工程指南 |
 | `assets/`、`release/`、`audits/`、`provenance/`、`edge-matte/`、`tools/export_html.py`、`docs/` 里的预览图 | **fork 上游仓库带过来的历史文件**（含一张定妆图、一段展示视频和旧抠图实验），不是本项目的示例素材，带做第一个成品时不要拿它们当输入，忽略即可 |
 
+## 支持这个项目
+
+如果这个项目帮你做出了自己的角色转台，欢迎在 Ko-fi 请我喝杯咖啡：https://ko-fi.com/roysanada
+
+赞助用于视频生成额度、展厅维护和新手包持续更新。谢谢支持！
+
 ## 许可
 
 MIT。代码按 MIT 使用；仓库里 fork 上游带过来的历史图片和视频仅作留档，不代表本项目示例，请使用自己的角色图做转台。
