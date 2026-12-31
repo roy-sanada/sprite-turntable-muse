@@ -55,11 +55,11 @@ TEMPLATE = r"""<!DOCTYPE html>
   }
   body.dark button { background: rgba(255,255,255,.08); }
   #stage { flex: 1; position: relative; min-height: 0; }
-  canvas {
+  #view {
     position: absolute; inset: 0; width: 100%; height: 100%;
     cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   }
-  canvas:active { cursor: grabbing; }
+  #view:active { cursor: grabbing; }
   #loading {
     position: absolute; inset: 0; display: flex; align-items: center;
     justify-content: center; font-size: 15px; opacity: .75;
