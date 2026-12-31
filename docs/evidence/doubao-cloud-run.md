@@ -1,6 +1,10 @@
 # 实证：纯豆包云端跑通一个角色转台（莫清寒 · P018）
 
-2027-01-01 实测：整个转台（选角色 char_050 + P018 姿势、生图、生成环绕视频、抽帧抠图、打包 HTML、PNG 高清帧版）全部在豆包云端完成，本地没有显卡、没有 ComfyUI。成品已上展厅：https://roy-sanada.github.io/character-turntables/moqinghan/ （72 帧，720×1280 PNG 高清帧转 WebP 打包，页面 4.9 MiB）。
+2027-01-01 实测：整个转台（选角色 char_050 + P018 姿势、生图、生成环绕视频、抽帧抠图、打包 HTML、PNG 高清帧版）全部在豆包云端完成，本地没有显卡、没有 ComfyUI。成品已上展厅：https://roy-sanada.github.io/character-turntables/moqinghan/
+
+豆包交付了两个版本：
+- 第一版：素材压成 WebP，轻量版（72 帧 540×960，页面约 3.3 MiB）
+- 第二版：PNG 无损压缩并保留透明通道，720×1280 高清帧（原文件约 24 MiB，适合本地离线收藏；展厅网页版为加载速度转 WebP 打包，页面 4.9 MiB，帧源即第二版 PNG）
 
 ## 豆包额度消耗明细（活动赠送额度）
 
