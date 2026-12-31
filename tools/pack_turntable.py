@@ -12,9 +12,10 @@ Frame 0 is the front view; increasing frame number rotates the character
 toward the viewer's left. Any frame count >= 4 works (72 recommended).
 Only the Python standard library is used.
 
-The generated page supports horizontal drag to rotate, vertical drag (or the
-上下移动 slider / arrow keys) to pan so a zoomed view can reach the head or
-feet, wheel / pinch zoom, and a 回到全身 reset.
+The generated page supports horizontal drag to rotate (or dragging the
+spherical orbit gizmo, unbounded, dot = current view direction), vertical
+drag (or the 上下移动 slider / arrow keys) to pan so a zoomed view can
+reach the head or feet, wheel / pinch zoom, and a 回到正面 reset.
 """
 import argparse
 import base64
@@ -72,6 +73,11 @@ TEMPLATE = r"""<!DOCTYPE html>
   #panSlider { width: min(30vw, 220px); }
   .pan-end { opacity: .65; font-size: 12px; }
   #angle { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+  #gizmo {
+    width: 84px; height: 84px; cursor: grab; touch-action: none;
+    user-select: none; -webkit-user-select: none;
+  }
+  #gizmo:active { cursor: grabbing; }
   .hint { opacity: .65; }
 </style>
 </head>
@@ -85,19 +91,21 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div id="loading">正在载入 __COUNT__ 帧…</div>
 </div>
 <footer>
-  <label>水平视角 <input id="angleSlider" type="range" min="0" max="360" step="0.1" value="0">
+  <label>球形控制
+    <canvas id="gizmo" width="168" height="168" title="拖动球体无限转，圆点是当前方向"></canvas>
     <span id="angle">0°</span></label>
   <label>缩放 <input id="zoomSlider" type="range" min="1" max="2" step="0.01" value="1"></label>
   <label>上下移动 <span class="pan-end">脚</span><input id="panSlider" type="range" min="-100" max="100" step="1" value="0"><span class="pan-end">头</span></label>
-  <button id="resetBtn" type="button">回到全身</button>
-  <span class="hint">左右拖动旋转 · 上下拖动看头脚 · 滚轮 / 双指缩放</span>
+  <button id="resetBtn" type="button">回到正面</button>
+  <span class="hint">拖人物或拖球旋转 · 上下拖动看头脚 · 滚轮 / 双指缩放</span>
 </footer>
 <script>
 const FRAMES = __FRAMES__;
 const COUNT = FRAMES.length;
 const canvas = document.getElementById('view');
 const ctx = canvas.getContext('2d');
-const angleSlider = document.getElementById('angleSlider');
+const gizmo = document.getElementById('gizmo');
+const gtx = gizmo.getContext('2d');
 const zoomSlider = document.getElementById('zoomSlider');
 const panSlider = document.getElementById('panSlider');
 const angleLabel = document.getElementById('angle');
@@ -151,10 +159,44 @@ function draw() {
   ctx.drawImage(img, (w - dw) / 2, top, dw, dh);
   const shown = ((angle % 360) + 360) % 360;
   angleLabel.textContent = Math.round(shown) + '°';
-  if (document.activeElement !== angleSlider) angleSlider.value = shown;
+  drawGizmo(shown);
   if (document.activeElement !== panSlider) {
     panSlider.value = maxPanY > 0 ? Math.round(panY / maxPanY * 100) : 0;
   }
+}
+// Spherical orbit gizmo: the dot is the current view direction projected on
+// a sphere (front = center, side = edge, back = center but dimmed/smaller).
+// Only the horizontal orbit exists here; the vertical track is drawn faint
+// to read as a sphere, it does not pitch the view.
+function drawGizmo(shown) {
+  const S = gizmo.width, c = S / 2, R = S / 2 - 10;
+  const dark = document.body.classList.contains('dark');
+  gtx.clearRect(0, 0, S, S);
+  const grad = gtx.createRadialGradient(c - R * .35, c - R * .4, R * .15, c, c, R);
+  if (dark) { grad.addColorStop(0, 'rgba(255,255,255,.20)'); grad.addColorStop(1, 'rgba(255,255,255,.03)'); }
+  else { grad.addColorStop(0, 'rgba(255,255,255,.85)'); grad.addColorStop(1, 'rgba(150,135,110,.18)'); }
+  gtx.beginPath(); gtx.arc(c, c, R, 0, Math.PI * 2);
+  gtx.fillStyle = grad; gtx.fill();
+  gtx.strokeStyle = dark ? 'rgba(255,255,255,.45)' : 'rgba(110,95,70,.55)';
+  gtx.lineWidth = 2; gtx.stroke();
+  // horizontal orbit track (equator)
+  gtx.beginPath(); gtx.ellipse(c, c, R, R * .34, 0, 0, Math.PI * 2);
+  gtx.strokeStyle = dark ? 'rgba(255,255,255,.55)' : 'rgba(110,95,70,.65)';
+  gtx.lineWidth = 2.5; gtx.stroke();
+  // vertical orbit track (meridian, decorative for this horizontal-only page)
+  gtx.beginPath(); gtx.ellipse(c, c, R * .34, R, 0, 0, Math.PI * 2);
+  gtx.strokeStyle = dark ? 'rgba(255,255,255,.22)' : 'rgba(110,95,70,.28)';
+  gtx.lineWidth = 2; gtx.stroke();
+  // direction dot on the equator
+  const rad = shown * Math.PI / 180;
+  const dx = Math.sin(rad) * R;
+  const dy = Math.cos(rad) * R * .34;
+  const front = Math.cos(rad);            // 1 = front, -1 = back
+  const r = 9 + front * 3.5;
+  gtx.beginPath(); gtx.arc(c + dx, c + dy, r, 0, Math.PI * 2);
+  gtx.fillStyle = front >= 0 ? '#b3543f' : 'rgba(179,84,63,.45)';
+  gtx.fill();
+  gtx.strokeStyle = 'rgba(255,255,255,.85)'; gtx.lineWidth = 2.5; gtx.stroke();
 }
 function setAngle(a) { angle = a; draw(); }
 function setPan(y) { panY = y; clampPan(); draw(); }
@@ -178,17 +220,37 @@ FRAMES.forEach((src, i) => {
   images[i] = img;
 });
 window.addEventListener('resize', draw);
-angleSlider.addEventListener('input', e => setAngle(parseFloat(e.target.value)));
+// Drag the ball itself, not the dot: delta-based and unbounded, so you can
+// lift the mouse back to the middle and keep dragging around the sphere.
+let gizmoDrag = null;
+gizmo.addEventListener('pointerdown', e => {
+  gizmo.setPointerCapture(e.pointerId);
+  gizmoDrag = { x: e.clientX };
+});
+gizmo.addEventListener('pointermove', e => {
+  if (!gizmoDrag) return;
+  const dx = e.clientX - gizmoDrag.x;
+  gizmoDrag.x = e.clientX;
+  if (dx) setAngle(angle - dx * 1.2);  // same direction as dragging the character
+});
+const endGizmo = () => { gizmoDrag = null; };
+gizmo.addEventListener('pointerup', endGizmo);
+gizmo.addEventListener('pointercancel', endGizmo);
 zoomSlider.addEventListener('input', e => setZoom(parseFloat(e.target.value)));
 panSlider.addEventListener('input', e => {
   const l = layout();
   if (l) setPan(parseFloat(e.target.value) / 100 * l.maxPanY);
 });
-document.getElementById('resetBtn').addEventListener('click', () => setZoom(1));
+document.getElementById('resetBtn').addEventListener('click', () => {
+  angle = 0; panY = 0; setZoom(1); draw();
+});
+canvas.addEventListener('dblclick', () => { angle = 0; panY = 0; setZoom(1); draw(); });
 window.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (e.key === 'ArrowUp') { e.preventDefault(); setPan(panY + 48); }       // look at the head
   else if (e.key === 'ArrowDown') { e.preventDefault(); setPan(panY - 48); } // look at the feet
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); setAngle(angle + 5); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); setAngle(angle - 5); }
 });
 document.getElementById('bgBtn').addEventListener('click', e => {
   const dark = document.body.classList.toggle('dark');

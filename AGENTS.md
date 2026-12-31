@@ -10,7 +10,7 @@
 | 用自己的角色做转台 | 四视图定妆图 → tools/split_four_view.py 切分 | 正/侧/背三张参考图 |
 | 生成环绕视频 | prompts/muse-orbit-video.md 模板，传正/侧/背参考图 | 约 7 秒竖版纯灰底环绕 mp4，按提示词文件里的检查清单逐项核 |
 | 抽帧抠图 | tools/extract_and_matte.py --video orbit.mp4 --output frames/ | 72 张 orbit_000..071.png 透明帧 |
-| 打包展示页 | tools/pack_turntable.py --frames frames/ --output turntable.html | 单文件离线 HTML，左右拖旋转、上下拖平移看头脚、滚轮缩放 |
+| 打包展示页 | tools/pack_turntable.py --frames frames/ --output turntable.html | 单文件离线 HTML，左右拖人物或拖球形控制球体旋转（无限拖、红点指示方向）、上下拖平移看头脚、滚轮缩放、「回到正面」复位 |
 | 预览拼图 | tools/make_preview.py --frames frames/ --output preview.webp | 八视角拼图 |
 | 修改拖动/缩放/背景 | tools/pack_turntable.py 内的 TEMPLATE | 重新打包后检查一整圈、首尾衔接、缩放与上下平移（放大后能看到头和脚） |
 
