@@ -186,7 +186,7 @@ python3 -m venv.venv
 .venv/bin/python tools/matte_rembg.py --video orbit.mp4 --output frames/
 ```
 
-`matte_rembg.py` 默认 isnet-anime 模型（动漫风），浅发色、复杂发丝都干净；**真人写实风加 `--model u2net_human_seg`**。代价是慢一些（72 帧 CPU 约几分钟，首次运行下载模型约 170MB）。模型默认存在用户目录，脚本会自动把模型目录设到当前工作目录下的 `.rembg-models/` 并在需要时创建，避免家目录不可写时下载失败；想指定位置用 `--model-dir`。
+`matte_rembg.py` 默认 isnet-anime 模型（动漫风），浅发色、复杂发丝都干净；**真人写实风加 `--model u2net_human_seg`**。代价是慢一些（72 帧 CPU 约几分钟，首次运行下载模型约 170MB）。模型默认存在用户目录，脚本会自动设置 `U2NET_HOME`，把模型目录设到当前工作目录下的 `.rembg-models/` 并在需要时创建，避免家目录不可写时下载失败；想指定位置用 `--model-dir`。
 
 ## 第 5 步：打包转台页 + 预览图
 
