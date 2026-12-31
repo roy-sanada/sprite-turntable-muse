@@ -6,7 +6,7 @@
 
 本版与原版（本地 ComfyUI + MiniMax H3 + SAM 2.1）的区别：**环绕视频改由 Muse 视频生成**，不需要本地显卡、不需要装 ComfyUI 和模型权重；抽帧、抠图、打包全部是本地小脚本。两条路线的对比见 [docs/muse-vs-minimax.md](docs/muse-vs-minimax.md)。
 
-实测记录（2026-12-30）：以一位角色的四视图定妆图切正/侧/背参考图，一次生成环绕视频成功（720×1280、7.0 秒、24fps、168 帧），抽 72 帧打包成转台。角色素材、环绕视频与成品 HTML 不进本仓库，按下面步骤用自己的角色即可完整复现。
+实测记录（2026-12-30）：以一位角色的四视图定妆图切正/侧/背参考图，一次生成环绕视频成功（720×1280、7.0 秒、24fps、168 帧），抽 72 帧打包成转台。本项目新做的角色素材、环绕视频与成品 HTML 不进本仓库，按下面步骤用自己的角色即可完整复现。仓库里另有一些 fork 上游带过来的历史文件（见下面目录结构表末尾），不是本项目的示例素材，做转台用不上，忽略即可。
 
 ## 新手包：没有角色图？用 ai-pose-gallery 选人选动作
 
@@ -106,8 +106,11 @@ python3 tools/make_preview.py --frames frames/ --output preview.webp
 | `tools/make_preview.py` | 八视角预览拼图 |
 | `prompts/muse-orbit-video.md` | Muse 环绕视频提示词模板（含薇思实填版） |
 | `docs/muse-vs-minimax.md` | Muse 版与 MiniMax 版路线对比 |
+| `docs/beginner-pack-ai-pose-gallery.md` | 新手包：用 ai-pose-gallery 选人选动作做第一个转台 |
+| `tools/matte_rembg.py` | 浅发色等灰底抠图翻车时的备用抠图 |
 | `AGENTS.md` | 给 AI 助手的工程指南 |
+| `assets/`、`release/`、`audits/`、`provenance/`、`edge-matte/`、`tools/export_html.py`、`docs/` 里的预览图 | **fork 上游仓库带过来的历史文件**（含一张定妆图、一段展示视频和旧抠图实验），不是本项目的示例素材，带做第一个成品时不要拿它们当输入，忽略即可 |
 
 ## 许可
 
-MIT。本仓库不含任何角色素材，请使用自己的角色图。
+MIT。代码按 MIT 使用；仓库里 fork 上游带过来的历史图片和视频仅作留档，不代表本项目示例，请使用自己的角色图做转台。
