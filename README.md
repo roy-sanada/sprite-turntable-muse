@@ -111,6 +111,8 @@ python3 tools/make_preview.py --frames frames/ --output preview.webp
 | `AGENTS.md` | 给 AI 助手的工程指南 |
 | `assets/`、`release/`、`audits/`、`provenance/`、`edge-matte/`、`tools/export_html.py`、`docs/` 里的预览图 | **fork 上游仓库带过来的历史文件**（含一张定妆图、一段展示视频和旧抠图实验），不是本项目的示例素材，带做第一个成品时不要拿它们当输入，忽略即可 |
 
+实证：纯豆包云端也能跑通全流程（莫清寒 · P018，含额度消耗明细）：[docs/evidence/doubao-cloud-run.md](docs/evidence/doubao-cloud-run.md)。
+
 ## 支持这个项目
 
 原版角色转台要在本地跑 ComfyUI + 视频生成模型，需要大显存显卡。我只有一台办公笔记本，跑不动，所以 fork 了原项目，把环绕视频生成迁移到 Muse 上——抽帧、抠图、打包全是本地小脚本。没有显卡的人，现在也能做出能拖着转的 360° 角色转台。
