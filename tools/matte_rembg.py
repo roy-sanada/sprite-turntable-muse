@@ -21,6 +21,7 @@ as extract_and_matte.py. First run downloads the model (~170 MB for
 isnet-anime). Expect a few minutes for 72 frames on CPU.
 """
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
@@ -52,8 +53,15 @@ def main():
     ap.add_argument("--height", type=int, default=960, help="输出帧高（默认 960）")
     ap.add_argument("--model", default="isnet-anime",
                     help="rembg 模型（默认 isnet-anime；真人风用 u2net_human_seg）")
+    ap.add_argument("--model-dir", default=".rembg-models",
+                    help="模型存放目录（默认当前目录 .rembg-models，避免家目录不可写时下载失败）")
     args = ap.parse_args()
 
+    # rembg reads U2NET_HOME for its model cache; point it at a writable
+    # local folder before importing, first-run download is ~170 MB.
+    model_dir = Path(args.model_dir).resolve()
+    model_dir.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("U2NET_HOME", str(model_dir))
     try:
         from rembg import new_session, remove
         from PIL import Image

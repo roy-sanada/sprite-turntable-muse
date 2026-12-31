@@ -12,7 +12,7 @@
 
 没有自己的四视图也没关系。[ai-pose-gallery-zh](https://github.com/anhao/ai-pose-gallery-zh) 有 1,000 张角色卡（正/侧/背三视图 + 服装拆解）和 1,439 组动作（线稿 + 深度图），可以选一个角色、选一个动作，生成角色摆好姿势的正面图，再生成环绕视频，最后做成转台。完整打法、提示词模板、验收清单和常见卡点整理在 **[docs/beginner-pack-ai-pose-gallery.md](docs/beginner-pack-ai-pose-gallery.md)**，是按 2026-12-31 实测案例（char_010 + full_single_P024 单腿后抬）写的。
 
-把本仓库链接发给你的 Muse，说一句：
+把本仓库链接发给你的 Muse（直接下载安装即可，不用 Fork；想改工具再 Fork），说一句：
 
 > 按新手包带我做第一个转台，我想从 ai-pose-gallery 选角色和动作。
 
