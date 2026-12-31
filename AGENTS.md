@@ -8,8 +8,9 @@
 |---|---|---|
 | 了解效果 / 原理 | README.md 与 docs/muse-vs-minimax.md | 说明四步路线；成品 HTML 需本地打包生成 |
 | 用自己的角色做转台 | 四视图定妆图 → tools/split_four_view.py 切分 | 正/侧/背三张参考图 |
+| 没有角色图，从图库选人选动作 | docs/beginner-pack-ai-pose-gallery.md（新手包全流程） | 选角色卡+动作 → 姿势正面图 → 环绕视频 → 72 帧 → 球形控制转台页，每步发主人确认 |
 | 生成环绕视频 | prompts/muse-orbit-video.md 模板，传正/侧/背参考图 | 约 7 秒竖版纯灰底环绕 mp4，按提示词文件里的检查清单逐项核 |
-| 抽帧抠图 | tools/extract_and_matte.py --video orbit.mp4 --output frames/ | 72 张 orbit_000..071.png 透明帧 |
+| 抽帧抠图 | tools/extract_and_matte.py --video orbit.mp4 --output frames/；浅发色抠出破洞时改 tools/matte_rembg.py（isnet-anime，需 venv 装 rembg） | 72 张 orbit_000..071.png 透明帧，深色底抽查无破洞残块 |
 | 打包展示页 | tools/pack_turntable.py --frames frames/ --output turntable.html | 单文件离线 HTML，左右拖人物或拖球形控制球体旋转（无限拖、红点指示方向）、上下拖平移看头脚、滚轮缩放、「回到正面」复位 |
 | 预览拼图 | tools/make_preview.py --frames frames/ --output preview.webp | 八视角拼图 |
 | 修改拖动/缩放/背景 | tools/pack_turntable.py 内的 TEMPLATE | 重新打包后检查一整圈、首尾衔接、缩放与上下平移（放大后能看到头和脚） |
