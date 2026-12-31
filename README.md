@@ -2,6 +2,8 @@
 
 从一张四视图定妆图，生成可拖动旋转的 360° 角色转台：72 帧透明素材 + 单文件离线展示页，浏览器打开即可左右拖动旋转、上下拖动看头脚、滚轮缩放。
 
+**在线演示（GitHub Pages）**：<https://roy-sanada.github.io/character-turntables/> —— 角色展厅首页，点任意角色即可试用转台（左右拖动旋转、放大后上下拖动看头脚、滚轮缩放）；其中麦卓页带 Muse 版 / 豆包版模型切换按钮。演示站源码在 [character-turntables](https://github.com/roy-sanada/character-turntables) 仓库。
+
 本版与原版（本地 ComfyUI + MiniMax H3 + SAM 2.1）的区别：**环绕视频改由 Muse 视频生成**，不需要本地显卡、不需要装 ComfyUI 和模型权重；抽帧、抠图、打包全部是本地小脚本。两条路线的对比见 [docs/muse-vs-minimax.md](docs/muse-vs-minimax.md)。
 
 实测记录（2026-12-30）：以一位角色的四视图定妆图切正/侧/背参考图，一次生成环绕视频成功（720×1280、7.0 秒、24fps、168 帧），抽 72 帧打包成转台。角色素材、环绕视频与成品 HTML 不进本仓库，按下面步骤用自己的角色即可完整复现。
