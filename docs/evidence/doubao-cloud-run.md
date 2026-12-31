@@ -4,7 +4,7 @@
 
 ## 豆包额度消耗明细（活动赠送额度）
 
-截图：[doubao-quota-moqinghan-p018.png](doubao-quota-moqinghan-p018.png)
+截图原件由作者留存，下表为截图转录。
 
 | 消耗场景 | 额度来源 | 模型 | 额度消耗 |
 |---|---|---|---|
